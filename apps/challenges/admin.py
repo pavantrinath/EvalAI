@@ -1,6 +1,7 @@
 from base.admin import ImportExportTimeStampedAdmin
 from django import forms
 from django.contrib import admin, messages
+from django.contrib.admin import RelatedOnlyFieldListFilter
 from django.contrib.admin.helpers import ActionForm
 
 from .admin_filters import ChallengeFilter
@@ -411,9 +412,13 @@ class ChallengePhaseSplitAdmin(ImportExportTimeStampedAdmin):
         "show_execution_time",
         "show_scores_on_leaderboard",
     )
-    list_filter = ("visibility",)
+    list_filter = (
+        ("challenge_phase__challenge", RelatedOnlyFieldListFilter),
+        "visibility",
+    )
     search_fields = (
         "id",
+        "=challenge_phase__challenge__id",
         "challenge_phase__challenge__title",
         "challenge_phase__name",
         "dataset_split__name",
