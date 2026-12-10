@@ -63,6 +63,10 @@
 
         // function to update Profile
         vm.updateProfile = function(resetconfirmFormValid) {
+            vm.isFormError = false;
+            vm.FormError = '';
+            vm.errorResponse = null;
+
             if (resetconfirmFormValid) {
                 vm.user.github_url = vm.user.github_url === null ? "" : vm.user.github_url;
                 vm.user.google_scholar_url = vm.user.google_scholar_url === null ? "" : vm.user.google_scholar_url;
@@ -144,7 +148,6 @@
                         if (response.status == 400) {
                             vm.errorResponse = response;
                             vm.stopLoader();
-                            vm.isFormError = true;
                             var isUsername_valid, isFirstname_valid, isLastname_valid, isAffiliation_valid;
                             var isUniversity_valid, isStreet_valid, isCity_valid, isState_valid, isCountry_valid;
                             try {
@@ -175,9 +178,12 @@
                                     vm.FormError = response.data.address_state[0];
                                 } else if (isCountry_valid) {
                                     vm.FormError = response.data.address_country[0];
-                                } else {
+                                } else if (!response.data.github_url &&
+                                           !response.data.google_scholar_url &&
+                                           !response.data.linkedin_url) {
                                     $rootScope.notify("error", "Some error have occured . Please try again !");
                                 }
+                                vm.isFormError = Boolean(vm.FormError);
 
                             } catch (error) {
                                 $rootScope.notify("error", error);

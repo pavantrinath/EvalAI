@@ -261,9 +261,26 @@ describe('Unit tests for update profile controller', function () {
 
             vm.updateProfile(resetconfirmFormValid);
             expect(vm.isDisabled).toBeFalsy();
-            expect(vm.isFormError).toBeTruthy();
+            expect(vm.isFormError).toBeFalsy();
             expect($rootScope.notify).toHaveBeenCalledWith("error", "Some error have occured . Please try again !");
             expect(vm.stopLoader).toHaveBeenCalled();
+        });
+
+        ['github_url', 'google_scholar_url', 'linkedin_url'].forEach(function (field) {
+            it('shows only the field error for ' + field, function () {
+                success = false;
+                tryClauseResponse = {};
+                tryClauseResponse[field] = ['Enter a valid URL.'];
+                vm.isFormError = true;
+                vm.FormError = 'Previous error';
+
+                vm.updateProfile(true);
+
+                expect(vm.errorResponse.data[field]).toEqual(['Enter a valid URL.']);
+                expect(vm.isFormError).toBeFalsy();
+                expect($rootScope.notify).not.toHaveBeenCalled();
+                expect(vm.stopLoader).toHaveBeenCalled();
+            });
         });
 
         it('backend error with catch clause', function () {
